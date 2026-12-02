@@ -1,7 +1,8 @@
 """Render a built page frame-by-frame (headless Chromium) and encode H.264.
 stills  : python3 render.py page.html stills 0,2.5,5
 estimate: python3 render.py page.html estimate all      (times a few real frames per quality, prints minutes)
-video   : python3 render.py page.html video out.mp4 --quality preview|hd|4k [--dur N] [--fps 30]
+video   : python3 render.py page.html video out.mp4 --quality preview|hd|4k [--start S] [--dur N] [--fps 30]
+          (--start/--dur render just one stretch, e.g. a short check clip of a fix before the full render)
 Qualities scale the page's design size (short side 1080):
   preview = 720 short side, fast encode (for checking motion and timing)
   hd      = 1080 short side (Full HD)
@@ -15,7 +16,7 @@ Q = {'preview': dict(scale=2 / 3, shot='jpeg', crf='20', preset='veryfast', labe
      '4k': dict(scale=2, shot='png', crf='14', preset='slow', label='4K UHD (2160p)')}
 
 ap = argparse.ArgumentParser(); ap.add_argument('page'); ap.add_argument('mode'); ap.add_argument('arg')
-ap.add_argument('--quality', choices=list(Q)); ap.add_argument('--scale', type=float); ap.add_argument('--dur', type=float); ap.add_argument('--fps', type=int, default=30)
+ap.add_argument('--quality', choices=list(Q)); ap.add_argument('--scale', type=float); ap.add_argument('--dur', type=float); ap.add_argument('--start', type=float, default=0.0); ap.add_argument('--fps', type=int, default=30)
 a = ap.parse_args(); page = os.path.abspath(a.page); here = os.path.dirname(page)
 html = open(page).read(); i = html.index('window.CFG='); cfg = json.JSONDecoder().raw_decode(html[i + len('window.CFG='):])[0]
 w, h = cfg['format']['w'], cfg['format']['h']
@@ -77,11 +78,11 @@ with sync_playwright() as p:
         print(json.dumps({'duration': dur, 'qualities': res}, indent=1))
         print('Note: times are measured on this workspace right now; other jobs running at the same time slow it down.')
     else:
-        q = settings(a.quality, a.scale); pg = open_page(q['scale']); dur = a.dur or pg.evaluate('window.DURATION')
+        q = settings(a.quality, a.scale); pg = open_page(q['scale']); dur = a.dur or (pg.evaluate('window.DURATION') - a.start)
         cmd, (W, H) = encoder(q, a.arg); ff = subprocess.Popen(cmd, stdin=subprocess.PIPE); t0 = time.time()
         n = int(round(a.fps * dur))
         for k in range(n):
-            pg.evaluate(f'render({k / a.fps})'); ff.stdin.write(shoot(pg, q))
+            pg.evaluate(f'render({a.start + k / a.fps})'); ff.stdin.write(shoot(pg, q))
             if k and k % (a.fps * 5) == 0: print(f'progress {k}/{n} frames, {time.time() - t0:.0f}s', flush=True)
         ff.stdin.close(); ff.wait()
         print(json.dumps({'w': W, 'h': H, 'quality': a.quality or f'scale {a.scale}', 'duration': dur, 'seconds': round(time.time() - t0), 'page_errors': errs[:3]}))
