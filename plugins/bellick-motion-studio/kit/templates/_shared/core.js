@@ -211,6 +211,8 @@
     if (t > last + .7 || (opts.hideAfter && t > opts.hideAfter)) { capEl.innerHTML = ''; return; }
     let ci = 0; for (let k = 0; k < CH.length; k++) if (t >= WORDS[CH[k][0]].s - .06) ci = k;
     const ids = CH[ci], cs = WORDS[ids[0]].s;
+    // a long pause after a chunk (sparse or key-moment captions): clear the line instead of holding it on screen
+    const ge = WORDS[ids[ids.length - 1]].e; if (t > ge + .8) { capEl.innerHTML = ''; return; }
     const html = ids.map((i, j) => {
       const w = WORDS[i]; const pin = (ci === 0 && t < .5) ? 1 : eOut(P(t, cs - .06 + j * .05, LK.cap === 'pop' ? .22 : .32)); const on = t >= w.s && t < w.e + .05; const kw = KW.test(w.w.replace(/^[^\w]+/, ''));
       const cls = `w ${on ? 'on' : ''} ${kw && !on ? 'kw' : ''}`;
