@@ -80,7 +80,7 @@ Scene times are absolute. Inside a scene, any `at` value is relative to that sce
 | `compare` | Before (greyed) vs after (brand, glowing) cards; side by side in landscape, stacked in portrait | `before: {title, lines}`, `after: {title, lines}`, `switchAt` |
 | `checklist` | Items ticking in one by one | `title`, `items`, `stagger` |
 | `statement` | Huge kinetic headline, word by word | `text`, `accent: [words]`, `size` |
-| `footage` | The creator's own video, synced to the timeline (mixed cuts); needs `--frames` at build | `style: "full"` (full-frame, captions switch to on-video style automatically) or `"card"` (framed card over the brand background, with gentle breathing), `label` (chip above a card) |
+| `footage` | The creator's own video, synced to the timeline (mixed cuts); needs `--frames` at build | `style: "full"` (full-frame, captions switch to on-video style automatically) or `"card"` (framed card over the brand background, with gentle breathing), `label` (chip above a card), `shade: false` (full style only: no brand-tinted shading, so food, products or skin keep their true colour; split the footage scene around that shot) |
 
 ### Mixed cuts example (portrait clip, 10.9s of speech)
 ```json

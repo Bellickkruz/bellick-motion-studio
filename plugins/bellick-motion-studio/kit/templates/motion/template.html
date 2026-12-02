@@ -69,8 +69,8 @@ const BUILD={
  footage(p,root){if(!A_.frames){el('div','ttl',root,'(footage scene needs --frames)');return ()=>{};}
   const style=p.style||'full';const wrap=el('div','',root);const img=el('img','',wrap);img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
   if(style==='full'){Object.assign(wrap.style,{position:'absolute',inset:0,overflow:'hidden',background:'#000'});
-    const sh=el('div','',root);Object.assign(sh.style,{position:'absolute',left:0,right:0,bottom:0,height:'58%',background:`linear-gradient(180deg,rgba(0,0,0,0),${rgba(col.text,.45)} 60%,${rgba(col.text,.6)})`});
-    const sh2=el('div','',root);Object.assign(sh2.style,{position:'absolute',left:0,right:0,top:0,height:'20%',background:'linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,0))'});}
+    if(p.shade!==false){const sh=el('div','',root);Object.assign(sh.style,{position:'absolute',left:0,right:0,bottom:0,height:'58%',background:`linear-gradient(180deg,rgba(0,0,0,0),${rgba(col.text,.45)} 60%,${rgba(col.text,.6)})`});
+    const sh2=el('div','',root);Object.assign(sh2.style,{position:'absolute',left:0,right:0,top:0,height:'20%',background:'linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,0))'});}}
   else{const ar=W/H;let ch=ST.h*.98,cw=ch*ar;if(cw>ST.w*.98){cw=ST.w*.98;ch=cw/ar;}
     Object.assign(wrap.style,{position:'absolute',left:(ST.cx-cw/2)+'px',top:(ST.cy-ch/2)+'px',width:cw+'px',height:ch+'px',overflow:'hidden',borderRadius:(R_*1.2)+'px',border:`${6*U}px solid ${col.surface}`,boxShadow:`0 ${34*U}px ${80*U}px ${rgba(col.text,.28)}`});
     if(p.label){const lb=el('div','ms-chip',root,p.label);Object.assign(lb.style,{left:ST.cx+'px',top:(ST.cy-ch/2-30*U)+'px',transform:'translate(-50%,-100%)'});}}
