@@ -64,10 +64,10 @@ Layout adapts to shape: portrait puts captions mid-frame and callouts in the low
 {
   "duration": 15.5, "endAt": 12.4,           // the end card starts at endAt (default duration-3.2)
   "freeze": [[7.4, 10.9]],                   // ambient particles stop during these windows (the "waiting for you" pause)
-  "scenes": [ {"type": "…", "t0": 0, "t1": 2.2, "in": "fade|rise|zoom|flip|flash", "out": "fade|zoom|dive", "...params"} ]
+  "scenes": [ {"type": "…", "t0": 0, "t1": 2.2, "in": "fade|rise|zoom|flip|flash|slam|blur|wipe|glitch|swoosh", "out": "fade|zoom|dive|blur|wipe|cut|swoosh", "...params"} ]
 }
 ```
-Scene times are absolute. Inside a scene, any `at` value is relative to that scene's `t0`. Leave about 0.05s between scenes. `out: "dive"` zooms the scene ×14 into a white flash, and the next scene should use `in: "flash"`. `diveOrigin: [x, y]` (as fractions) sets the dive point.
+Scene times are absolute. Inside a scene, any `at` value is relative to that scene's `t0`. Leave about 0.05s between scenes. `out: "dive"` zooms the scene ×14 into a white flash, and the next scene should use `in: "flash"`. `diveOrigin: [x, y]` (as fractions) sets the dive point. `in: "glitch"` is a short colour glitch (hue stutter, sliced frames, sideways jitter, about 0.4s); pair it with the `glitch` sound. `in`/`out: "swoosh"` is a fast sideways slide with motion blur; pair it with `whoosh`. Use transitions only where the story turns (one to three per video), not on every cut.
 
 | type | what it shows | params |
 |---|---|---|

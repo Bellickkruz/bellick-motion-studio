@@ -342,6 +342,30 @@ def sfx_shimmer(rng, tonic=74, dur=0.8, **_):
     return edge_fade(out, 0.002, 0.1), dur
 
 
+def sfx_glitch(rng, **_):
+    # digital stutter for the "glitch" transition
+    n = N(0.36); t = tarr(n); x = np.zeros(n)
+    for st, ln, a in ((0.0, 0.045, 1.0), (0.085, 0.04, 0.85), (0.18, 0.035, 0.6), (0.30, 0.03, 0.3)):
+        i0, i1 = N(st), min(n, N(st + ln)); m = i1 - i0; tt = tarr(m)
+        sq = np.sign(np.sin(TAU * rng.uniform(900, 2400) * tt)) * 0.35
+        nz = fft_filter(rng.standard_normal(m), hp(1800)) * 0.7
+        crush = np.round((sq + nz) * 6) / 6
+        x[i0:i1] += crush * a * np.minimum(1, tt / 0.002) * np.exp(-tt / (ln * 0.8))
+    return pan2(edge_fade(x, 0.0005, 0.01), rng.uniform(-0.2, 0.2)), 0.0
+
+
+def sfx_flashpop(rng, **_):
+    # bright camera-flash "zap" for a white silhouette flash-in: sharp click, falling bright burst, soft low thump
+    n = N(0.42); t = tarr(n)
+    f = 6500 * (1400 / 6500) ** np.minimum(1, t / 0.14)
+    zap = np.sin(TAU * np.cumsum(f) / SR) * np.exp(-t / 0.07) * 0.5
+    nz = fft_filter(rng.standard_normal(n), hp(2500)) * np.exp(-t / 0.05) * 0.8
+    click = np.sin(TAU * 3800 * t) * np.exp(-t / 0.004)
+    low = np.sin(TAU * (70 + 60 * np.exp(-t / 0.03)) * t) * np.exp(-t / 0.12) * 0.6
+    x = (zap + nz + click + low) * np.minimum(1, t / 0.0008)
+    return pan2(edge_fade(x, 0.0003, 0.03)), 0.0
+
+
 SFX = {'whoosh': (sfx_whoosh, 0.55, 0.2, 'Airy sweep as a scene or card arrives (peak lands on the cue)'),
        'swish': (sfx_swish, 0.35, 0.15, 'Short high sweep for cards, callouts and small moves'),
        'riser': (sfx_riser, 0.45, 0.25, 'Builds up and ends on the cue (use before an impact or a dive)'),
@@ -352,6 +376,8 @@ SFX = {'whoosh': (sfx_whoosh, 0.55, 0.2, 'Airy sweep as a scene or card arrives 
        'pop': (sfx_pop, 0.38, 0.1, 'Bubble or item popping in'),
        'tick': (sfx_tick, 0.14, 0.05, 'Counter tick'),
        'thud': (sfx_thud, 0.32, 0.1, 'Soft drop for statement words'),
+       'flashpop': (sfx_flashpop, 0.5, 0.25, 'Bright camera-flash zap for a white silhouette flash-in on the person'),
+       'glitch': (sfx_glitch, 0.34, 0.08, 'Digital stutter for the colour glitch transition (cue on the scene start)'),
        'boom': (sfx_boom, 0.6, 0.0, 'Deep sub-bass hit when a big lockup word lands (sits under the voice)'),
        'thump': (sfx_thump, 0.38, 0.0, 'Short low kick for a secondary key word'),
        'blip': (sfx_blip, 0.3, 0.18, 'Two-note "on" for toggles, states and passkey prompts (tuned to the music)'),
